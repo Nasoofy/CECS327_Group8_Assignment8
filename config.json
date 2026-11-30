@@ -1,0 +1,33 @@
+{
+  "local_house": "A",
+  "peer_house": "B",
+  "sharing_start": "2026-11-29T12:00:00-08:00",
+  "server": { "host": "0.0.0.0", "port": 5050 },
+
+  "db": {
+    "table": "REPLACE_ME_virtual",
+    "metadata_table": "REPLACE_ME_metadata",
+    "ts_col": "time",
+    "ts_kind": "timestamptz",
+    "uid_col": "asset_uid",
+    "payload_col": "payload",
+    "metadata_uid_col": "assetUid"
+  },
+  "peer_db": {},
+  "owners": {},
+
+  "device_kinds": {
+    "fridge": ["fridge", "refrigerator"],
+    "dishwasher": ["dishwasher"]
+  },
+
+  "sensors": {
+    "moisture": { "key_regex": "moisture", "raw_unit": "%RH", "convert": 1.0,      "display_unit": "% RH" },
+    "water":    { "key_regex": "water",    "raw_unit": "L",   "convert": 0.264172, "display_unit": "gal" },
+    "current":  { "key_regex": "ammeter|current", "raw_unit": "A", "convert": 1.0, "display_unit": "A" }
+  },
+
+  "water":       { "cycle_idle_threshold": 0.0, "max_gap_seconds": 120, "mode": "sum" },
+  "electricity": { "voltage": 120.0, "max_gap_seconds": 300, "high_usage_ratio": 1.25,
+                   "device_kinds": ["fridge", "dishwasher"] }
+}

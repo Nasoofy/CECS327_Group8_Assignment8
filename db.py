@@ -1,7 +1,10 @@
+
 """Database access (PostgreSQL / NeonDB). One `Source` per database endpoint.
 
 Table and column names come from config.json, so adapting to your DataNiz schema
-never requires code changes. SQL identifiers are composed with psycopg2.sql (no string
+never requires code changes. DataNiz stores the device id inside the JSON payload
+(payload->>'parent_asset_uid' = metadata assetUid), so `uid_json_key` in config.json
+selects that key; `uid_col` is only used if the id is a real column. SQL identifiers are composed with psycopg2.sql (no string
 concatenation) and all values are bound parameters.
 """
 from __future__ import annotations
@@ -28,6 +31,14 @@ class Source:
         from psycopg2 import sql
         return sql.Identifier(*self.c[key].split("."))
 
+    def _uid(self):
+        """SQL expression for the device id: a key inside the JSON payload, or a real column."""
+        from psycopg2 import sql
+        key = self.c.get("uid_json_key")
+        if key:
+            return sql.SQL("({}->>{})").format(sql.Identifier(self.c["payload_col"]), sql.Literal(key))
+        return sql.SQL("{}::text").format(sql.Identifier(self.c["uid_col"]))
+
     # -- public API --------------------------------------------------------------
     def fetch(self, uids, start, end):
         """Readings of the given devices with start <= ts < end, ordered by time."""
@@ -36,11 +47,11 @@ class Source:
             return []
         c = self.c
         query = sql.SQL(
-            "SELECT {ts}, {uid}::text, {payload} FROM {tbl} "
-            "WHERE {uid}::text = ANY(%s) AND {ts} >= %s AND {ts} < %s ORDER BY {ts}"
+            "SELECT {ts}, {uid}, {payload} FROM {tbl} "
+            "WHERE {uid} = ANY(%s) AND {ts} >= %s AND {ts} < %s ORDER BY {ts}"
         ).format(
             ts=sql.Identifier(c["ts_col"]),
-            uid=sql.Identifier(c["uid_col"]),
+            uid=self._uid(),
             payload=sql.Identifier(c["payload_col"]),
             tbl=self._table(),
         )
@@ -60,9 +71,9 @@ class Source:
         """uid -> timestamp of the first record stored in THIS database."""
         from psycopg2 import sql
         c = self.c
-        query = sql.SQL("SELECT {uid}::text, MIN({ts}) FROM {tbl} GROUP BY {uid}").format(
+        query = sql.SQL("SELECT {uid}, MIN({ts}) FROM {tbl} GROUP BY 1").format(
             ts=sql.Identifier(c["ts_col"]),
-            uid=sql.Identifier(c["uid_col"]),
+            uid=self._uid(),
             tbl=self._table(),
         )
         with closing(self._connect()) as conn, conn.cursor() as cur:

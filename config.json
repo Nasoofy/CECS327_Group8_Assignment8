@@ -1,7 +1,7 @@
 {
   "local_house": "A",
   "peer_house": "B",
-  "sharing_start": "2026-11-29T12:00:00-08:00",
+  "sharing_start": "2026-12-05T16:44:00-08:00",
   "server": { "host": "0.0.0.0", "port": 5050 },
 
   "db": {
@@ -9,8 +9,8 @@
     "metadata_table": "sensor_data_metadata",
     "ts_col": "time",
     "ts_kind": "timestamptz",
-    "uid_col": "asset_uid",
-    "uid_json_key": "asset_uid",
+    "uid_col": "parent_asset_uid",
+    "uid_json_key": "parent_asset_uid",
     "payload_col": "payload",
     "metadata_uid_col": "assetUid"
   },
@@ -23,7 +23,7 @@
   },
 
   "sensors": {
-    "moisture": { "key_regex": "moisture", "raw_unit": "V", "convert": 2.5,      "display_unit": "mositure" },
+    "moisture": { "key_regex": "moisture", "raw_unit": "V", "convert": 2.5, "display_unit": "mositure" },
     "water":    { "key_regex": "water",    "raw_unit": "L",   "convert": 0.264172, "display_unit": "gal" },
     "current":  { "key_regex": "ammeter|current", "raw_unit": "A", "convert": 1.0, "display_unit": "A" }
   },

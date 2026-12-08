@@ -1,7 +1,7 @@
 {
   "local_house": "A",
   "peer_house": "B",
-  "sharing_start": "2026-11-29T12:00:00-08:00",
+  "sharing_start": "2026-12-05T16:44:00-08:00",
   "server": { "host": "0.0.0.0", "port": 5050 },
 
   "db": {
@@ -10,7 +10,7 @@
     "ts_col": "time",
     "ts_kind": "timestamptz",
     "uid_col": "asset_uid",
-    "uid_json_key": "asset_uid",
+    "uid_json_key": "parent_asset_uid",
     "payload_col": "payload",
     "metadata_uid_col": "assetUid"
   },
